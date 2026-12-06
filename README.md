@@ -63,19 +63,6 @@ For example, 2026 is 7534 (`҂зфлд`) or 7535 (`҂зфлє`).
 - Light and dark themes; "Auto" follows the system setting.
 - Keyboard: `Up`/`Down` change the number, `Enter` copies the result, `Esc` clears the field.
 
-### Deploying on GitHub Pages
-
-1. Put `index.html` in the repository root (or in `/docs`).
-2. Replace `YOUR-USERNAME` (and the repository name, if it is not `dec2cyrs`) in
-   the canonical link, the `hreflang` links, `og:url` and the JSON-LD block.
-3. Enable Pages in the repository settings (Settings > Pages).
-4. Add the site to Google Search Console and request indexing.
-
-Search metadata is in the page head: title, description, canonical URL,
-Open Graph, a `WebApplication` JSON-LD block and `hreflang` alternates for the
-languages that have a two-letter code. The static description is in English;
-other languages are applied by the page script.
-
 ### Data and privacy
 
 Everything runs in the browser. There is no analytics and no server. Stored locally:
