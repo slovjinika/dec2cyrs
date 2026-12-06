@@ -142,6 +142,13 @@ details[open]>summary::after{transform:rotate(-90deg)}
 .btn:not(:disabled):active,.key:not(:disabled):active,.ex:active{transform:scale(.96);opacity:.8;box-shadow:none}
 #seal svg{border:0;border-radius:14px;box-shadow:var(--sh)}
 .note{background:var(--soft);border-radius:12px}
+:root{--dg:#ff3b30}
+:root[data-theme=dark]{--dg:#ff5555}
+.btn.danger{background:var(--dg);color:#fff;box-shadow:0 6px 16px color-mix(in srgb,var(--dg) 38%,transparent)}
+:root[data-theme=dark] .btn.danger{color:#21222c}
+.btn:disabled{opacity:.4;box-shadow:none;cursor:not-allowed}
+.cf p{margin:0 0 8px;color:var(--dg);font-weight:600}
+.cfb{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 @media (max-width:480px){.card{padding:12px}h1{font-size:1.35rem}}
 </style>
 </head>
@@ -152,7 +159,8 @@ details[open]>summary::after{transform:rotate(-90deg)}
 <section id="sp" class="card" hidden>
 <label><span data-i="lg"></span><select id="lgsel"></select></label>
 <label><span data-i="th"></span><select id="thsel"><option value="auto" data-i="au"></option><option value="light" data-i="li"></option><option value="dark" data-i="da"></option></select></label>
-<button id="ch" class="btn alt" type="button" data-i="cl"></button>
+<button id="ch" class="btn danger" type="button" data-i="cl"></button>
+<div id="cf" class="cf" hidden><p data-i="cw"></p><div class="cfb"><button id="cn" class="btn alt" type="button" data-i="cx"></button><button id="cd" class="btn danger" type="button" data-i="dl"></button></div></div>
 </section>
 
 <section class="card">
@@ -282,6 +290,20 @@ function yearNote(n){
   });
   return p;
 }
+const Z={
+en:{cw:"The history will be permanently deleted from this device.",dl:"Delete",cx:"Cancel"},
+uk:{cw:"Історію буде остаточно видалено з цього пристрою.",dl:"Видалити",cx:"Скасувати"},
+be:{cw:"Гісторыя будзе канчаткова выдалена з гэтай прылады.",dl:"Выдаліць",cx:"Скасаваць"},
+ru:{cw:"История будет безвозвратно удалена с этого устройства.",dl:"Удалить",cx:"Отмена"},
+bg:{cw:"Историята ще бъде изтрита завинаги от това устройство.",dl:"Изтрий",cx:"Отказ"},
+mk:{cw:"Историјата ќе биде трајно избришана од овој уред.",dl:"Избриши",cx:"Откажи"},
+sr:{cw:"Историја ће бити трајно обрисана са овог уређаја.",dl:"Обриши",cx:"Откажи"},
+cnr:{cw:"Istorija će biti trajno obrisana s ovog uređaja.",dl:"Obriši",cx:"Otkaži"},
+rue:{cw:"Історія буде назавжди выдалена з того пристрою.",dl:"Выдалити",cx:"Скасовати"},
+hr:{cw:"Povijest će biti trajno izbrisana s ovog uređaja.",dl:"Izbriši",cx:"Odustani"},
+cs:{cw:"Historie bude trvale smazána z tohoto zařízení.",dl:"Smazat",cx:"Zrušit"},
+sk:{cw:"História bude natrvalo vymazaná z tohto zariadenia.",dl:"Vymažať",cx:"Zrušiť"}
+};
 /* ---------- helpers ---------- */
 const $=id=>document.getElementById(id);
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
@@ -302,7 +324,7 @@ function pick(){
   return"en";
 }
 let lang=pick();
-function T(k,v){const s=(L[lang]||{})[k]||(X[lang]||{})[k]||(Y[lang]||{})[k]||L.en[k]||X.en[k]||Y.en[k];return v==null?s:s.replace("{c}",v);}
+function T(k,v){const s=(L[lang]||{})[k]||(X[lang]||{})[k]||(Y[lang]||{})[k]||(Z[lang]||{})[k]||L.en[k]||X.en[k]||Y.en[k]||Z.en[k];return v==null?s:s.replace("{c}",v);}
 
 const o={titlo:false,hh:false};
 try{Object.assign(o,JSON.parse(ls.get("cyr-prefs")||"{}"));}catch(e){}
@@ -322,6 +344,7 @@ try{matchMedia("(prefers-color-scheme:dark)").addEventListener("change",applyThe
 let hist=[],ht,curN=0;
 try{hist=JSON.parse(ls.get("cyr-hist")||"[]");}catch(e){}
 function drawHist(){
+  $("ch").disabled=!hist.length;
   $("hc").hidden=!hist.length;$("hl").hidden=o.hh;$("hb").textContent=o.hh?"▸":"▾";$("hb").setAttribute("aria-expanded",String(!o.hh));
   $("hl").replaceChildren();
   hist.forEach(h=>{
@@ -337,7 +360,9 @@ function saveHist(raw,n){
   ls.set("cyr-hist",JSON.stringify(hist));ck.set(raw.trim());drawHist();
 }
 $("hb").onclick=()=>{o.hh=!o.hh;savePrefs();drawHist();};
-$("ch").onclick=()=>{hist=[];ls.set("cyr-hist","[]");drawHist();};
+$("ch").onclick=()=>{$("ch").hidden=true;$("cf").hidden=false;};
+$("cn").onclick=()=>{$("cf").hidden=true;$("ch").hidden=false;};
+$("cd").onclick=()=>{hist=[];ls.set("cyr-hist","[]");drawHist();$("cf").hidden=true;$("ch").hidden=false;};
 
 /* ---------- seal ---------- */
 function sealSVG(n,exp){
@@ -353,7 +378,7 @@ function sealSVG(n,exp){
   }
   const s=String(n||""),fs0=Math.min(34,175/Math.max(s.length,1));
   const font=exp?`<style>@import url('https://fonts.googleapis.com/css2?family=Ponomar&amp;text=${encodeURIComponent(ONES+TENS+HUND+TH+TITLO+Object.values(MARKS).join(""))}&amp;display=swap');</style>`:"";
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1050" width="1000" height="1050" font-family="${fam}" text-anchor="middle" dominant-baseline="central">${font}<rect width="1000" height="1050" fill="#fff"/><circle cx="500" cy="500" r="486" fill="none" stroke="#d93a32" stroke-width="10"/><g transform="translate(500 500) scale(${Math.min(2.2,426/(76+42*(R-1))).toFixed(3)}) translate(-500 -500)">${out.join("")}</g><text x="500" y="500" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="${fs0.toFixed(1)}" fill="#000">${s}</text><text x="500" y="1030" font-family="'Noto Sans',Arial,sans-serif" font-size="18" fill="#555">${esc(T("gb"))} dec2cyrs (Slovjinika, https://github.com/slovjinika/dec2cyrs) · CC BY-SA 4.0</text></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1050" width="1000" height="1050" font-family="${fam}" text-anchor="middle" dominant-baseline="central">${font}<rect width="1000" height="1050" fill="#fff"/><circle cx="500" cy="500" r="486" fill="none" stroke="#d93a32" stroke-width="10"/><g transform="translate(500 500) scale(${Math.min(2.2,426/(76+42*(R-1))).toFixed(3)}) translate(-500 -500)">${out.join("")}</g><text x="500" y="500" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="${fs0.toFixed(1)}" fill="#000">${s}</text><text x="500" y="1027" font-family="'Noto Sans',Arial,sans-serif" font-size="24" fill="#444">${esc(T("gb"))} dec2cyrs (Slovjinika, https://github.com/slovjinika/dec2cyrs) · CC BY-SA 4.0</text></svg>`;
 }
 const drawSeal=()=>{$("seal").innerHTML=sealSVG(curN||YEAR,false);};
 $("sv").onclick=()=>{
